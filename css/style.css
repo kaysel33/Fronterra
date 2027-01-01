@@ -12,3 +12,10 @@ body{font-family:Arial,sans-serif}
 .timeline select{flex:1;min-width:0;text-align:center}
 .timeline option{color:#000}
 .timeline input{width:100%;margin:10px 0 0;accent-color:#fff}
+
+#progressToggle {
+    position: relative;
+    z-index: 9999;
+    pointer-events: auto;
+    cursor: pointer;
+}
