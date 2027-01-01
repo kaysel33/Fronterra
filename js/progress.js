@@ -29,7 +29,9 @@ const ProgressLayer = (() => {
         const kml = zip.file(/\.kml$/i)[0];
         if (!kml) throw new Error('В ' + file + ' нет KML');
 
-        const data = toGeoJSON.kml(new DOMParser().parseFromString(await kml.async('string'), 'text/xml'));
+        const xml = new DOMParser().parseFromString(await kml.async('string'), 'text/xml');
+        xml.querySelectorAll('ExtendedData').forEach(e => e.remove());
+        const data = toGeoJSON.kml(xml);
 
         const polygons = [];
         data.features.forEach(f => {
