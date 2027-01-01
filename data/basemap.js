@@ -1,6 +1,7 @@
 // Карта, подложки, границы и подписи
 const map=L.map('map',{preferCanvas:true,zoomControl:false}).setView([48,67],5);
-L.control.zoom({position:'bottomright'}).addTo(map);
+const zoomIcon=d=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+L.control.zoom({position:'bottomright',zoomInText:zoomIcon('M5 12h14M12 5v14'),zoomOutText:zoomIcon('M5 12h14'),zoomInTitle:'Приблизить',zoomOutTitle:'Отдалить'}).addTo(map);
 const satellite=L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri'});
 const streets=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png?key=cb1_5z5u_1_a2b6b9e8d4899423416cd12a',{subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'});
 
