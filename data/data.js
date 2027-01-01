@@ -55,9 +55,9 @@ async function loadLayer(file) {
     }
 
     const response = await fetch(
-        'data/' + encodeURIComponent(file),
-        { cache: 'no-cache' }
-    );
+    'js/' + encodeURIComponent(file),
+    { cache: 'no-cache' }
+);
 
     if (!response.ok) {
         throw new Error('Не найден файл KMZ: ' + file);
