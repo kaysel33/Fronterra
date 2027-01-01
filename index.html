@@ -15,6 +15,7 @@
 <div id="map"></div>
 <nav class="timeline" aria-label="Выбор даты">
   <div class="row">
+    <button id="progressToggle">Продвижения</button>
     <button id="prev" aria-label="Предыдущая дата">◀</button>
     <select id="date" aria-label="Дата"></select>
     <button id="next" aria-label="Следующая дата">▶</button>
@@ -32,7 +33,6 @@
 <script src="data/data.js"></script>
 <script src="js/progress.js"></script>
 <script src="data/timeline.js"></script>
-<button id="progressToggle">Продвижения</button>
 <script>
 document.getElementById("progressToggle").onclick = function () {
     const active = ProgressLayer.toggle();
