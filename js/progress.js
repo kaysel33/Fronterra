@@ -127,18 +127,23 @@ const ProgressLayer = (() => {
     }
 
     function toggle() {
-        enabled = !enabled;
+    enabled = !enabled;
 
-        if (!hatchLayer) return enabled;
+    if (enabled && !hatchLayer) {
+        console.warn("Штриховка ещё не рассчитана. Выбери дату ещё раз.");
+        return enabled;
+    }
 
+    if (hatchLayer) {
         if (enabled) {
             hatchLayer.addTo(map);
         } else {
             map.removeLayer(hatchLayer);
         }
-
-        return enabled;
     }
+
+    return enabled;
+}
 
     return { update, toggle };
     })();
