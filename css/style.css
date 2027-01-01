@@ -33,3 +33,13 @@ body,.leaflet-container,.leaflet-container button,.leaflet-container input{font-
 /* Кнопки масштаба и слоёв */
 .leaflet-bar a .icon{display:block;margin:auto;height:100%}
 .leaflet-control-layers-toggle{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314191e' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 2 10 5-10 5L2 7z'/%3E%3Cpath d='m2 17 10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E")!important;background-size:20px 20px!important}
+
+/* Окно с видео */
+.timeline{max-width:420px}
+.video-modal{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:16px;background:#000b;color:#fff}
+.video-modal[hidden],.video-box [hidden]{display:none!important}
+.video-box{width:min(960px,100%,calc((100vh - 110px)*16/9));padding:8px;background:var(--ui-bg);border-radius:14px;box-shadow:var(--ui-shadow)}
+.video-box canvas,.video-box video{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:#14191e}
+.video-bar{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.video-bar span{flex:1;padding-left:4px}
+.video-bar a,.video-bar button{display:flex;align-items:center;justify-content:center;width:44px;height:40px;border:0;border-radius:8px;background:var(--ui-fill);color:#fff;cursor:pointer}
