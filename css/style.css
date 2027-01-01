@@ -19,3 +19,15 @@ body{font-family:Arial,sans-serif}
     pointer-events: auto;
     cursor: pointer;
 }
+
+.timeline {
+    position: fixed;
+    z-index: 99999;
+    pointer-events: auto;
+}
+
+.timeline button {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 100000;
+}
