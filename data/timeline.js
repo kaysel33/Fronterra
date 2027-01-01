@@ -52,9 +52,12 @@
 
             objects.clearLayers().addLayer(layer);
 
-            // Сравнение с предыдущей датой
             if (previousFile && window.ProgressLayer) {
+                console.log("Расчёт продвижений:", previousFile, selectedFile);
+
                 await window.ProgressLayer.update(previousFile, selectedFile);
+
+                console.log("Расчёт завершён");
 
                 if (id !== request) return;
             }
