@@ -5,6 +5,7 @@ const ProgressLayer = (() => {
     let layer = null;
     let enabled = false;
     let calculationId = 0;
+    let message = 'Расчёт ещё не выполнен (нужны две даты)';
 
     // Карта рисуется на canvas (preferCanvas), а он не умеет SVG-штриховку,
     // поэтому продвижения выводим отдельным SVG-слоем поверх карты
@@ -100,6 +101,7 @@ const ProgressLayer = (() => {
     async function update(oldFile, newFile) {
         const id = ++calculationId;
         remove();
+        message = 'Расчёт ещё идёт, подождите и нажмите снова';
 
         try {
             const [before, after] = await Promise.all([loadOccupied(oldFile), loadOccupied(newFile)]);
@@ -109,9 +111,11 @@ const ProgressLayer = (() => {
 
             layer = L.layerGroup();
             if (gained) layer.addLayer(hatch(gained, red));
+            message = gained ? '' : 'Новых красных территорий между ' + oldFile + ' и ' + newFile + ' не найдено';
             if (enabled) layer.addTo(map);
         } catch (error) {
             console.error('Ошибка расчёта продвижений:', error);
+            if (id === calculationId) message = 'Ошибка расчёта: ' + error.message;
         }
     }
 
@@ -123,6 +127,12 @@ const ProgressLayer = (() => {
     function toggle() {
         enabled = !enabled;
         if (layer) enabled ? layer.addTo(map) : map.removeLayer(layer);
+
+        if (enabled) {
+            // приближаем карту к новым территориям или объясняем, почему их нет
+            if (message) alert(message);
+            else map.fitBounds(L.featureGroup(layer.getLayers()).getBounds(), { maxZoom: 14 });
+        }
         return enabled;
     }
 
