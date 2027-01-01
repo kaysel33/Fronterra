@@ -35,21 +35,12 @@
 <script src="data/timeline.js"></script>
 
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-    const button = document.getElementById("progressToggle");
+const button = document.getElementById("progressToggle");
 
-    if (!button) return;
-
-    button.addEventListener("click", () => {
-        if (!window.ProgressLayer) {
-            console.error("ProgressLayer не загружен");
-            return;
-        }
-
-        const active = window.ProgressLayer.toggle();
-        button.classList.toggle("active", active);
-    });
-});
+button.onclick = function () {
+    const active = window.ProgressLayer.toggle();
+    this.classList.toggle("active", active);
+};
 </script>
 
 </body></html>
