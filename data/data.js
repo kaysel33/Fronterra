@@ -1,3 +1,4 @@
+
 // Чтение KMZ и превращение в слой карты
 
 function safeText(v) {
@@ -54,7 +55,7 @@ async function loadLayer(file) {
     }
 
     const response = await fetch(
-        'js/' + encodeURIComponent(file),
+        'data/' + encodeURIComponent(file),
         { cache: 'no-cache' }
     );
 
@@ -87,3 +88,4 @@ async function loadLayer(file) {
 
     return layer;
 }
+
