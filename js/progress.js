@@ -14,16 +14,23 @@ const ProgressLayer = (() => {
     pattern.addTo(map);
 
     async function loadKMZ(filename) {
-        const response = await fetch(`data/${filename}`);
+        const response = await fetch(
+            new URL('./js/' + encodeURIComponent(filename), document.baseURI),
+            { cache: 'no-store' }
+        );
+
         if (!response.ok) {
             throw new Error(`Не удалось загрузить ${filename}`);
         }
 
         const zip = await JSZip.loadAsync(await response.arrayBuffer());
-        const kmlFile = Object.values(zip.files)
-            .find(file => file.name.endsWith(".kml"));
 
-        if (!kmlFile) throw new Error("В KMZ отсутствует KML");
+        const kmlFile = Object.values(zip.files)
+            .find(file => /\.kml$/i.test(file.name));
+
+        if (!kmlFile) {
+            throw new Error("В KMZ отсутствует KML");
+        }
 
         const kml = new DOMParser().parseFromString(
             await kmlFile.async("text"),
@@ -35,7 +42,6 @@ const ProgressLayer = (() => {
 
     function isRed(feature) {
         const p = feature.properties || {};
-
         const values = Object.values(p).join(" ").toLowerCase();
 
         return (
@@ -47,7 +53,13 @@ const ProgressLayer = (() => {
     }
 
     function getRedFeatures(data) {
-        return data.features.filter(isRed);
+        return data.features.filter(
+            feature =>
+                feature.geometry &&
+                (feature.geometry.type === "Polygon" ||
+                 feature.geometry.type === "MultiPolygon") &&
+                isRed(feature)
+        );
     }
 
     function unionFeatures(features) {
@@ -78,17 +90,11 @@ const ProgressLayer = (() => {
         const newRed = unionFeatures(getRedFeatures(newData));
 
         if (!newRed) return null;
-
         if (!oldRed) return newRed;
 
-        try {
-            return turf.difference(
-                turf.featureCollection([newRed, oldRed])
-            );
-        } catch (e) {
-            console.error("Ошибка сравнения территорий:", e);
-            return null;
-        }
+        return turf.difference(
+            turf.featureCollection([newRed, oldRed])
+        );
     }
 
     async function update(oldFile, newFile) {
@@ -97,21 +103,27 @@ const ProgressLayer = (() => {
             hatchLayer = null;
         }
 
-        const progress = await calculate(oldFile, newFile);
+        try {
+            const progress = await calculate(oldFile, newFile);
 
-        if (!progress) return;
+            if (!progress) return;
 
-        hatchLayer = L.geoJSON(progress, {
-            style: {
-                fillPattern: pattern,
-                fillOpacity: 0.8,
-                color: "#ff2525",
-                weight: 0.5,
-                opacity: 0.8
+            hatchLayer = L.geoJSON(progress, {
+                style: {
+                    fillPattern: pattern,
+                    fillOpacity: 0.8,
+                    color: "#ff2525",
+                    weight: 0.5,
+                    opacity: 0.8
+                }
+            });
+
+            if (enabled) {
+                hatchLayer.addTo(map);
             }
-        });
-
-        if (enabled) hatchLayer.addTo(map);
+        } catch (e) {
+            console.error("Ошибка штриховки продвижений:", e);
+        }
     }
 
     function toggle() {
@@ -130,3 +142,4 @@ const ProgressLayer = (() => {
 
     return { update, toggle };
 })();
+
