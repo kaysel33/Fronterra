@@ -48,17 +48,24 @@ const ProgressLayer = (() => {
     }
 
     function isRed(feature) {
-        const values = Object.values(
-            feature.properties || {}
-        ).join(" ").toLowerCase();
+        const p = feature.properties || {};
+
+        const values = Object.entries(p)
+        .map(([key, value]) => `${key} ${value}`)
+        .join(" ")
+        .toLowerCase();
 
         return (
-            values.includes("red") ||
-            values.includes("#ff0000") ||
-            values.includes("#ff2525") ||
-            values.includes("красн")
-        );
+        values.includes("poly-a52714") ||
+        values.includes("a52714") ||
+        values.includes("#a52714") ||
+        values.includes("red") ||
+        values.includes("#ff0000") ||
+        values.includes("#ff2525") ||
+        values.includes("красн")
+    );
     }
+
 
     function getRedFeatures(data) {
         return (data.features || []).filter(feature =>
