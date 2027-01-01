@@ -1,3 +1,4 @@
+
 // Переключатель дат
 
 (async function () {
@@ -41,17 +42,26 @@
         $('next').disabled = current === files.length - 1;
 
         const id = ++request;
+        const selectedFile = files[current];
+        const previousFile = current > 0 ? files[current - 1] : null;
 
-        status.textContent = 'Загрузка ' + label(files[current]) + '…';
+        status.textContent = 'Загрузка ' + label(selectedFile) + '…';
 
         try {
-            const layer = await loadLayer(files[current]);
+            const layer = await loadLayer(selectedFile);
 
             if (id !== request) return;
 
             map.closePopup();
 
             objects.clearLayers().addLayer(layer);
+
+            // Сравнение с предыдущей датой
+            if (previousFile && typeof ProgressLayer !== 'undefined') {
+                await ProgressLayer.update(previousFile, selectedFile);
+
+                if (id !== request) return;
+            }
 
             if (!fitted && layer.getLayers().length) {
                 map.fitBounds(layer.getBounds(), {
@@ -63,7 +73,7 @@
             }
 
             status.textContent =
-                label(files[current]) +
+                label(selectedFile) +
                 ': объектов ' +
                 layer.getLayers().length;
 
@@ -115,3 +125,4 @@
 
     show(files.length - 1);
 })();
+
