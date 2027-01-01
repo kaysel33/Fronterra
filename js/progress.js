@@ -141,5 +141,6 @@ const ProgressLayer = (() => {
     }
 
     return { update, toggle };
-})();
+    })();
 
+window.ProgressLayer = ProgressLayer;
