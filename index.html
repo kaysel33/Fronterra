@@ -33,10 +33,23 @@
 <script src="data/data.js"></script>
 <script src="js/progress.js"></script>
 <script src="data/timeline.js"></script>
+
 <script>
-document.getElementById("progressToggle").onclick = function () {
-    const active = ProgressLayer.toggle();
-    this.classList.toggle("active", active);
-};
+document.addEventListener("DOMContentLoaded", () => {
+    const button = document.getElementById("progressToggle");
+
+    if (!button) return;
+
+    button.addEventListener("click", () => {
+        if (!window.ProgressLayer) {
+            console.error("ProgressLayer не загружен");
+            return;
+        }
+
+        const active = window.ProgressLayer.toggle();
+        button.classList.toggle("active", active);
+    });
+});
 </script>
+
 </body></html>
