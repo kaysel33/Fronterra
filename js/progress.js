@@ -2,6 +2,7 @@
 const ProgressLayer = (() => {
     let hatchLayer = null;
     let enabled = false;
+    let calculating = false;
 
     const pattern = new L.StripePattern({
         weight: 3,
@@ -37,6 +38,10 @@ const ProgressLayer = (() => {
             "text/xml"
         );
 
+        if (kml.querySelector("parsererror")) {
+            throw new Error("Ошибка чтения KML: " + filename);
+        }
+
         return toGeoJSON.kml(kml);
     }
 
@@ -53,12 +58,10 @@ const ProgressLayer = (() => {
     }
 
     function getRedFeatures(data) {
-        return data.features.filter(
-            feature =>
-                feature.geometry &&
-                (feature.geometry.type === "Polygon" ||
-                 feature.geometry.type === "MultiPolygon") &&
-                isRed(feature)
+        return (data.features || []).filter(feature =>
+            feature.geometry &&
+            ["Polygon", "MultiPolygon"].includes(feature.geometry.type) &&
+            isRed(feature)
         );
     }
 
@@ -73,7 +76,7 @@ const ProgressLayer = (() => {
                     turf.featureCollection([result, features[i]])
                 );
             } catch (e) {
-                console.warn("Ошибка объединения полигона", e);
+                console.warn("Ошибка объединения полигона:", e);
             }
         }
 
@@ -98,52 +101,59 @@ const ProgressLayer = (() => {
     }
 
     async function update(oldFile, newFile) {
-    if (hatchLayer) {
-        map.removeLayer(hatchLayer);
-        hatchLayer = null;
-    }
+        calculating = true;
 
-    try {
-        const progress = await calculate(oldFile, newFile);
-
-        if (!progress) {
-            console.warn("Новые красные территории не найдены");
-            return;
+        if (hatchLayer) {
+            map.removeLayer(hatchLayer);
+            hatchLayer = null;
         }
 
-        hatchLayer = L.geoJSON(progress, {
-            style: {
-                fillPattern: pattern,
-                fillOpacity: 0.8,
-                color: "#ff2525",
-                weight: 0.5,
-                opacity: 0.8
+        try {
+            const progress = await calculate(oldFile, newFile);
+
+            if (!progress || !progress.geometry) {
+                console.warn("Новые красные территории не найдены");
+                return;
             }
-        });
 
-        if (enabled) {
-            hatchLayer.addTo(map);
+            hatchLayer = L.geoJSON(progress, {
+                style: {
+                    fillPattern: pattern,
+                    fillOpacity: 0.8,
+                    color: "#ff2525",
+                    weight: 0.5,
+                    opacity: 0.8
+                }
+            });
+
+            if (enabled) {
+                hatchLayer.addTo(map);
+            }
+
+        } catch (e) {
+            console.error("Ошибка штриховки продвижений:", e);
+        } finally {
+            calculating = false;
         }
-    } catch (e) {
-        console.error("Ошибка штриховки продвижений:", e);
     }
-}
 
     function toggle() {
-    enabled = !enabled;
+        enabled = !enabled;
 
-    if (hatchLayer) {
-        if (enabled) {
-            hatchLayer.addTo(map);
-        } else {
-            map.removeLayer(hatchLayer);
+        if (hatchLayer) {
+            if (enabled) {
+                hatchLayer.addTo(map);
+            } else {
+                map.removeLayer(hatchLayer);
+            }
+        } else if (enabled && !calculating) {
+            console.warn("Сначала выбери дату, для которой есть предыдущая дата.");
         }
+
+        return enabled;
     }
 
-    return enabled;
-}
-
     return { update, toggle };
-    })();
+})();
 
 window.ProgressLayer = ProgressLayer;
