@@ -47,33 +47,23 @@ const ProgressLayer = (() => {
         return toGeoJSON.kml(kml);
     }
 
-    function isRed(feature) {
-    const p = feature.properties || {};
+    function isOccupied(feature) {
+        const name = String(
+            feature.properties?.name || ""
+        ).toLowerCase();
 
-    const values = [
-        ...Object.values(p),
-        p.styleUrl,
-        p.style,
-        p.fill,
-        p.stroke
-    ].join(" ").toLowerCase();
+        return (
+            name.includes("geojson.status.occupied") ||
+            name.includes("окуповано") ||
+            name.includes("occupied")
+        );
+    }
 
-    return (
-        values.includes("a52714") ||
-        values.includes("#a52714") ||
-        values.includes("red") ||
-        values.includes("#ff0000") ||
-        values.includes("#ff2525") ||
-        values.includes("красн")
-    );
-}
-
-
-    function getRedFeatures(data) {
+    function getOccupiedFeatures(data) {
         return (data.features || []).filter(feature =>
             feature.geometry &&
             ["Polygon", "MultiPolygon"].includes(feature.geometry.type) &&
-            isRed(feature)
+            isOccupied(feature)
         );
     }
 
@@ -101,14 +91,22 @@ const ProgressLayer = (() => {
             loadKMZ(newFile)
         ]);
 
-        const oldRed = unionFeatures(getRedFeatures(oldData));
-        const newRed = unionFeatures(getRedFeatures(newData));
+        const oldOccupied = unionFeatures(
+            getOccupiedFeatures(oldData)
+        );
 
-        if (!newRed) return null;
-        if (!oldRed) return newRed;
+        const newOccupied = unionFeatures(
+            getOccupiedFeatures(newData)
+        );
+
+        if (!newOccupied) return null;
+        if (!oldOccupied) return newOccupied;
 
         return turf.difference(
-            turf.featureCollection([newRed, oldRed])
+            turf.featureCollection([
+                newOccupied,
+                oldOccupied
+            ])
         );
     }
 
@@ -127,7 +125,7 @@ const ProgressLayer = (() => {
             const progress = await calculate(oldFile, newFile);
 
             if (!progress || !progress.geometry) {
-                console.warn("Новые красные территории не найдены");
+                console.warn("Новые территории не найдены");
                 return;
             }
 
@@ -168,7 +166,9 @@ const ProgressLayer = (() => {
         } else if (lastOldFile && lastNewFile && !calculating) {
             update(lastOldFile, lastNewFile);
         } else if (!lastOldFile || !lastNewFile) {
-            console.warn("Сначала выбери дату, для которой есть предыдущая дата.");
+            console.warn(
+                "Сначала выбери дату, для которой есть предыдущая дата."
+            );
         }
 
         return enabled;
@@ -178,3 +178,4 @@ const ProgressLayer = (() => {
 })();
 
 window.ProgressLayer = ProgressLayer;
+
