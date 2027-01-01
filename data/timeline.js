@@ -89,9 +89,9 @@
     }
 
     try {
-        const response = await fetch('data/index.json', {
-            cache: 'no-cache'
-        });
+        const response = await fetch('js/index.json', {
+    cache: 'no-cache'
+});
 
         if (!response.ok) {
             throw new Error('Не найден data/index.json');
