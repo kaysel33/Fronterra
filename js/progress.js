@@ -98,41 +98,39 @@ const ProgressLayer = (() => {
     }
 
     async function update(oldFile, newFile) {
-        if (hatchLayer) {
-            map.removeLayer(hatchLayer);
-            hatchLayer = null;
-        }
-
-        try {
-            const progress = await calculate(oldFile, newFile);
-
-            if (!progress) return;
-
-            hatchLayer = L.geoJSON(progress, {
-                style: {
-                    fillPattern: pattern,
-                    fillOpacity: 0.8,
-                    color: "#ff2525",
-                    weight: 0.5,
-                    opacity: 0.8
-                }
-            });
-
-            if (enabled) {
-                hatchLayer.addTo(map);
-            }
-        } catch (e) {
-            console.error("Ошибка штриховки продвижений:", e);
-        }
+    if (hatchLayer) {
+        map.removeLayer(hatchLayer);
+        hatchLayer = null;
     }
+
+    try {
+        const progress = await calculate(oldFile, newFile);
+
+        if (!progress) {
+            console.warn("Новые красные территории не найдены");
+            return;
+        }
+
+        hatchLayer = L.geoJSON(progress, {
+            style: {
+                fillPattern: pattern,
+                fillOpacity: 0.8,
+                color: "#ff2525",
+                weight: 0.5,
+                opacity: 0.8
+            }
+        });
+
+        if (enabled) {
+            hatchLayer.addTo(map);
+        }
+    } catch (e) {
+        console.error("Ошибка штриховки продвижений:", e);
+    }
+}
 
     function toggle() {
     enabled = !enabled;
-
-    if (enabled && !hatchLayer) {
-        console.warn("Штриховка ещё не рассчитана. Выбери дату ещё раз.");
-        return enabled;
-    }
 
     if (hatchLayer) {
         if (enabled) {
