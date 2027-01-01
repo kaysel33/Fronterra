@@ -80,6 +80,7 @@ async function loadLayer(file) {
         throw new Error('Не удалось прочитать ' + file);
     }
 
+    xml.querySelectorAll('ExtendedData').forEach(e => e.remove());
     const geojson = toGeoJSON.kml(xml);
 
     const layer = L.geoJSON(geojson, featureOptions);
