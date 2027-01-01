@@ -3,7 +3,6 @@
 (async function () {
     const $ = id => document.getElementById(id);
 
-    const status = $('status');
     const select = $('date');
     const slider = $('slider');
 
