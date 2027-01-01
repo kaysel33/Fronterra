@@ -18,7 +18,10 @@ const ProgressLayer = (() => {
 
     async function loadKMZ(filename) {
         const response = await fetch(
-            new URL('./js/' + encodeURIComponent(filename), document.baseURI),
+            new URL(
+                './js/' + encodeURIComponent(filename),
+                document.baseURI
+            ),
             { cache: 'no-store' }
         );
 
@@ -26,7 +29,9 @@ const ProgressLayer = (() => {
             throw new Error(`Не удалось загрузить ${filename}`);
         }
 
-        const zip = await JSZip.loadAsync(await response.arrayBuffer());
+        const zip = await JSZip.loadAsync(
+            await response.arrayBuffer()
+        );
 
         const kmlFile = Object.values(zip.files)
             .find(file => /\.kml$/i.test(file.name));
@@ -47,26 +52,26 @@ const ProgressLayer = (() => {
         return toGeoJSON.kml(kml);
     }
 
+    // Отбор полигонов по имени
     function isOccupied(feature) {
         const name = String(
             feature.properties?.name || ""
-        ).toLowerCase();
+        ).trim().toLowerCase();
 
-        return (
-            name.includes("geojson.status.occupied") ||
-            name.includes("окуповано") ||
-            name.includes("occupied")
-        );
+        return name.startsWith("оккупация");
     }
 
     function getOccupiedFeatures(data) {
         return (data.features || []).filter(feature =>
             feature.geometry &&
-            ["Polygon", "MultiPolygon"].includes(feature.geometry.type) &&
+            ["Polygon", "MultiPolygon"].includes(
+                feature.geometry.type
+            ) &&
             isOccupied(feature)
         );
     }
 
+    // Объединение полигонов
     function unionFeatures(features) {
         if (!features.length) return null;
 
@@ -75,16 +80,23 @@ const ProgressLayer = (() => {
         for (let i = 1; i < features.length; i++) {
             try {
                 result = turf.union(
-                    turf.featureCollection([result, features[i]])
+                    turf.featureCollection([
+                        result,
+                        features[i]
+                    ])
                 );
             } catch (e) {
-                console.warn("Ошибка объединения полигона:", e);
+                console.warn(
+                    "Ошибка объединения полигона:",
+                    e
+                );
             }
         }
 
         return result;
     }
 
+    // Расчёт новых территорий
     async function calculate(oldFile, newFile) {
         const [oldData, newData] = await Promise.all([
             loadKMZ(oldFile),
@@ -99,6 +111,16 @@ const ProgressLayer = (() => {
             getOccupiedFeatures(newData)
         );
 
+        console.log(
+            "Старых полигонов:",
+            getOccupiedFeatures(oldData).length
+        );
+
+        console.log(
+            "Новых полигонов:",
+            getOccupiedFeatures(newData).length
+        );
+
         if (!newOccupied) return null;
         if (!oldOccupied) return newOccupied;
 
@@ -110,6 +132,7 @@ const ProgressLayer = (() => {
         );
     }
 
+    // Обновление штриховки
     async function update(oldFile, newFile) {
         lastOldFile = oldFile;
         lastNewFile = newFile;
@@ -122,10 +145,15 @@ const ProgressLayer = (() => {
         }
 
         try {
-            const progress = await calculate(oldFile, newFile);
+            const progress = await calculate(
+                oldFile,
+                newFile
+            );
 
             if (!progress || !progress.geometry) {
-                console.warn("Новые территории не найдены");
+                console.warn(
+                    "Новые территории не найдены"
+                );
                 return;
             }
 
@@ -144,12 +172,16 @@ const ProgressLayer = (() => {
             }
 
         } catch (e) {
-            console.error("Ошибка штриховки продвижений:", e);
+            console.error(
+                "Ошибка штриховки продвижений:",
+                e
+            );
         } finally {
             calculating = false;
         }
     }
 
+    // Переключатель слоя
     function toggle() {
         enabled = !enabled;
 
@@ -163,7 +195,11 @@ const ProgressLayer = (() => {
 
         if (hatchLayer) {
             hatchLayer.addTo(map);
-        } else if (lastOldFile && lastNewFile && !calculating) {
+        } else if (
+            lastOldFile &&
+            lastNewFile &&
+            !calculating
+        ) {
             update(lastOldFile, lastNewFile);
         } else if (!lastOldFile || !lastNewFile) {
             console.warn(
@@ -174,8 +210,12 @@ const ProgressLayer = (() => {
         return enabled;
     }
 
-    return { update, toggle };
+    return {
+        update,
+        toggle
+    };
 })();
 
 window.ProgressLayer = ProgressLayer;
+
 
