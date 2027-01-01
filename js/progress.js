@@ -6,15 +6,28 @@ const ProgressLayer = (() => {
     let enabled = false;
     let calculationId = 0;
 
-    function makePattern(color) {
-        const p = new L.StripePattern({
-            weight: 2, spaceWeight: 5, color, opacity: 1, spaceOpacity: 0, angle: 45
-        });
-        p.addTo(map);
-        return p;
+    // Карта рисуется на canvas (preferCanvas), а он не умеет SVG-штриховку,
+    // поэтому продвижения выводим отдельным SVG-слоем поверх карты
+    const pane = map.createPane('progress');
+    pane.style.zIndex = 450;
+    pane.style.pointerEvents = 'none';
+    const renderer = L.svg({ pane: 'progress' }).addTo(map);
+
+    function makePattern(id, color) {
+        const defs = L.SVG.create('defs');
+        const pattern = L.SVG.create('pattern');
+        const line = L.SVG.create('line');
+        const set = (el, attrs) => Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+
+        set(pattern, { id, width: 10, height: 10, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+        set(line, { x1: 5, y1: 0, x2: 5, y2: 10, stroke: color, 'stroke-width': 4 });
+
+        pattern.appendChild(line);
+        defs.appendChild(pattern);
+        renderer._container.appendChild(defs);
+        return 'url(#' + id + ')';
     }
-    const red = { color: '#ff1a1a', pattern: makePattern('#ff1a1a') };
-    const blue = { color: '#1e90ff', pattern: makePattern('#1e90ff') };
+    const red = { color: '#ff1a1a', fill: makePattern('hatch-red', '#ff1a1a') };
 
     const cache = new Map();
 
@@ -69,8 +82,9 @@ const ProgressLayer = (() => {
     function hatch(data, look) {
         return L.geoJSON(data, {
             interactive: false,
+            renderer,
             style: {
-                fillPattern: look.pattern,
+                fillColor: look.fill,
                 fillOpacity: 1,
                 color: look.color,
                 weight: 1
@@ -92,11 +106,9 @@ const ProgressLayer = (() => {
             if (id !== calculationId) return;
 
             const gained = subtract(after, before);
-            const lost = subtract(before, after);
 
             layer = L.layerGroup();
             if (gained) layer.addLayer(hatch(gained, red));
-            if (lost) layer.addLayer(hatch(lost, blue));
             if (enabled) layer.addTo(map);
         } catch (error) {
             console.error('Ошибка расчёта продвижений:', error);
