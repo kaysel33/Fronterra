@@ -3,9 +3,6 @@
 (async function () {
     const $ = id => document.getElementById(id);
 
-    const select = $('date');
-    const slider = $('slider');
-
     const objects = L.layerGroup().addTo(map);
 
     L.control.layers(
@@ -30,11 +27,12 @@
     let current = 0;
     let request = 0;
     let fitted = false;
+    let calendar = null;
 
     async function show(index) {
         current = Math.max(0, Math.min(files.length - 1, index));
 
-        select.value = slider.value = current;
+        calendar.select(current);
 
         $('prev').disabled = current === 0;
         $('next').disabled = current === files.length - 1;
@@ -104,14 +102,7 @@
         return;
     }
 
-    files.forEach((file, index) => {
-        select.add(new Option(label(file), index));
-    });
-
-    slider.max = files.length - 1;
-
-    select.onchange = () => show(Number(select.value));
-    slider.oninput = () => show(Number(slider.value));
+    calendar = createCalendar(files.map(label), show);
 
     $('prev').onclick = () => show(current - 1);
     $('next').onclick = () => show(current + 1);
