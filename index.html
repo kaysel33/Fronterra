@@ -38,7 +38,8 @@
 const button = document.getElementById("progressToggle");
 
 button.onclick = function () {
-    alert("Кнопка нажата");
+    const active = window.ProgressLayer.toggle();
+    this.classList.toggle("active", active);
 };
 </script>
 
