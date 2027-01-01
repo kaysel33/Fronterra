@@ -52,6 +52,8 @@
 
             objects.clearLayers().addLayer(layer);
 
+            if (!previousFile) window.ProgressLayer?.clear();
+
             if (previousFile && window.ProgressLayer) {
                 console.log("Расчёт продвижений:", previousFile, selectedFile);
 
@@ -116,4 +118,3 @@
 
     show(files.length - 1);
 })();
-
