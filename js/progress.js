@@ -3,6 +3,8 @@ const ProgressLayer = (() => {
     let hatchLayer = null;
     let enabled = false;
     let calculating = false;
+    let lastOldFile = null;
+    let lastNewFile = null;
 
     const pattern = new L.StripePattern({
         weight: 3,
@@ -46,8 +48,9 @@ const ProgressLayer = (() => {
     }
 
     function isRed(feature) {
-        const p = feature.properties || {};
-        const values = Object.values(p).join(" ").toLowerCase();
+        const values = Object.values(
+            feature.properties || {}
+        ).join(" ").toLowerCase();
 
         return (
             values.includes("red") ||
@@ -101,6 +104,9 @@ const ProgressLayer = (() => {
     }
 
     async function update(oldFile, newFile) {
+        lastOldFile = oldFile;
+        lastNewFile = newFile;
+
         calculating = true;
 
         if (hatchLayer) {
@@ -140,13 +146,19 @@ const ProgressLayer = (() => {
     function toggle() {
         enabled = !enabled;
 
-        if (hatchLayer) {
-            if (enabled) {
-                hatchLayer.addTo(map);
-            } else {
+        if (!enabled) {
+            if (hatchLayer) {
                 map.removeLayer(hatchLayer);
             }
-        } else if (enabled && !calculating) {
+
+            return enabled;
+        }
+
+        if (hatchLayer) {
+            hatchLayer.addTo(map);
+        } else if (lastOldFile && lastNewFile && !calculating) {
+            update(lastOldFile, lastNewFile);
+        } else if (!lastOldFile || !lastNewFile) {
             console.warn("Сначала выбери дату, для которой есть предыдущая дата.");
         }
 
