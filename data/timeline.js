@@ -1,4 +1,3 @@
-
 // Переключатель дат
 
 (async function () {
@@ -90,11 +89,11 @@
 
     try {
         const response = await fetch('js/index.json', {
-    cache: 'no-cache'
-});
+            cache: 'no-cache'
+        });
 
         if (!response.ok) {
-            throw new Error('Не найден data/index.json');
+            throw new Error('Не найден js/index.json');
         }
 
         files = (await response.json()).sort(
@@ -102,7 +101,7 @@
         );
 
         if (!files.length) {
-            throw new Error('В папке data нет файлов KMZ');
+            throw new Error('В папке js нет файлов KMZ');
         }
 
     } catch (e) {
