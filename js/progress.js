@@ -88,6 +88,11 @@ const ProgressLayer = (() => {
 
     // Поиск полигонов Оккупация
     function getOccupiedFeatures(data, filename) {
+        console.log("ВСЕ СВОЙСТВА ОБЪЕКТОВ:", data.features.map(f => ({
+    name: f.properties?.name,
+    properties: f.properties,
+    geometry: f.geometry?.type
+})));
         console.group(`🔎 Поиск полигонов: ${filename}`);
 
         const features = data.features || [];
