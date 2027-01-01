@@ -5,6 +5,7 @@ const ProgressLayer = (() => {
     let calculating = false;
     let lastOldFile = null;
     let lastNewFile = null;
+    let calculationId = 0;
 
     const pattern = new L.StripePattern({
         weight: 3,
@@ -52,26 +53,25 @@ const ProgressLayer = (() => {
         return toGeoJSON.kml(kml);
     }
 
-    // Отбор полигонов по имени
-    function isOccupied(feature) {
-        const name = String(
-            feature.properties?.name || ""
-        ).trim().toLowerCase();
-
-        return name.startsWith("оккупация");
-    }
-
+    // Выбираем только полигоны с именем, начинающимся на «Оккупация»
     function getOccupiedFeatures(data) {
-        return (data.features || []).filter(feature =>
-            feature.geometry &&
-            ["Polygon", "MultiPolygon"].includes(
-                feature.geometry.type
-            ) &&
-            isOccupied(feature)
-        );
+        return (data.features || []).filter(feature => {
+            const name = String(
+                feature.properties?.name || ""
+            ).trim().toLowerCase();
+
+            return (
+                name.startsWith("оккупация") &&
+                feature.geometry &&
+                (
+                    feature.geometry.type === "Polygon" ||
+                    feature.geometry.type === "MultiPolygon"
+                )
+            );
+        });
     }
 
-    // Объединение полигонов
+    // Объединяем геометрию всех выбранных полигонов
     function unionFeatures(features) {
         if (!features.length) return null;
 
@@ -87,7 +87,7 @@ const ProgressLayer = (() => {
                 );
             } catch (e) {
                 console.warn(
-                    "Ошибка объединения полигона:",
+                    "Не удалось объединить полигон:",
                     e
                 );
             }
@@ -96,47 +96,41 @@ const ProgressLayer = (() => {
         return result;
     }
 
-    // Расчёт новых территорий
+    // Новая геометрия минус старая
     async function calculate(oldFile, newFile) {
         const [oldData, newData] = await Promise.all([
             loadKMZ(oldFile),
             loadKMZ(newFile)
         ]);
 
-        const oldOccupied = unionFeatures(
-            getOccupiedFeatures(oldData)
-        );
+        const oldFeatures = getOccupiedFeatures(oldData);
+        const newFeatures = getOccupiedFeatures(newData);
 
-        const newOccupied = unionFeatures(
-            getOccupiedFeatures(newData)
-        );
+        console.log("Старые полигоны:", oldFeatures.length);
+        console.log("Новые полигоны:", newFeatures.length);
 
-        console.log(
-            "Старых полигонов:",
-            getOccupiedFeatures(oldData).length
-        );
+        const oldGeometry = unionFeatures(oldFeatures);
+        const newGeometry = unionFeatures(newFeatures);
 
-        console.log(
-            "Новых полигонов:",
-            getOccupiedFeatures(newData).length
-        );
+        if (!newGeometry) return null;
 
-        if (!newOccupied) return null;
-        if (!oldOccupied) return newOccupied;
+        if (!oldGeometry) {
+            return newGeometry;
+        }
 
         return turf.difference(
             turf.featureCollection([
-                newOccupied,
-                oldOccupied
+                newGeometry,
+                oldGeometry
             ])
         );
     }
 
-    // Обновление штриховки
     async function update(oldFile, newFile) {
         lastOldFile = oldFile;
         lastNewFile = newFile;
 
+        const id = ++calculationId;
         calculating = true;
 
         if (hatchLayer) {
@@ -150,10 +144,10 @@ const ProgressLayer = (() => {
                 newFile
             );
 
+            if (id !== calculationId) return;
+
             if (!progress || !progress.geometry) {
-                console.warn(
-                    "Новые территории не найдены"
-                );
+                console.warn("Новых территорий не найдено.");
                 return;
             }
 
@@ -173,15 +167,16 @@ const ProgressLayer = (() => {
 
         } catch (e) {
             console.error(
-                "Ошибка штриховки продвижений:",
+                "Ошибка расчёта продвижений:",
                 e
             );
         } finally {
-            calculating = false;
+            if (id === calculationId) {
+                calculating = false;
+            }
         }
     }
 
-    // Переключатель слоя
     function toggle() {
         enabled = !enabled;
 
@@ -217,5 +212,3 @@ const ProgressLayer = (() => {
 })();
 
 window.ProgressLayer = ProgressLayer;
-
-
