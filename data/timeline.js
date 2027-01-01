@@ -43,8 +43,6 @@
         const selectedFile = files[current];
         const previousFile = current > 0 ? files[current - 1] : null;
 
-        status.textContent = 'Загрузка ' + label(selectedFile) + '…';
-
         try {
             const layer = await loadLayer(selectedFile);
 
@@ -70,17 +68,10 @@
                 fitted = true;
             }
 
-            status.textContent =
-                label(selectedFile) +
-                ': объектов ' +
-                layer.getLayers().length;
-
         } catch (e) {
             if (id !== request) return;
 
             objects.clearLayers();
-
-            status.textContent = 'Ошибка: ' + e.message;
 
             console.error(e);
         }
@@ -104,7 +95,6 @@
         }
 
     } catch (e) {
-        status.textContent = 'Ошибка: ' + e.message;
         console.error(e);
         return;
     }
@@ -123,5 +113,4 @@
 
     show(files.length - 1);
 })();
-
 
