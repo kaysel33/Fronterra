@@ -55,8 +55,8 @@ async function loadLayer(file) {
     }
 
     const response = await fetch(
-    'js/' + encodeURIComponent(file),
-    { cache: 'no-cache' }
+    new URL('./js/' + encodeURIComponent(file), document.baseURI),
+    { cache: 'no-store' }
 );
 
     if (!response.ok) {
