@@ -57,8 +57,8 @@
             objects.clearLayers().addLayer(layer);
 
             // Сравнение с предыдущей датой
-            if (previousFile && typeof ProgressLayer !== 'undefined') {
-                await ProgressLayer.update(previousFile, selectedFile);
+            if (previousFile && window.ProgressLayer) {
+                await window.ProgressLayer.update(previousFile, selectedFile);
 
                 if (id !== request) return;
             }
@@ -89,12 +89,12 @@
     }
 
     try {
-        const response = await fetch('js/index.json', {
+        const response = await fetch('data/index.json', {
             cache: 'no-cache'
         });
 
         if (!response.ok) {
-            throw new Error('Не найден js/index.json');
+            throw new Error('Не найден data/index.json');
         }
 
         files = (await response.json()).sort(
@@ -102,7 +102,7 @@
         );
 
         if (!files.length) {
-            throw new Error('В папке js нет файлов KMZ');
+            throw new Error('В папке data нет файлов KMZ');
         }
 
     } catch (e) {
@@ -125,4 +125,5 @@
 
     show(files.length - 1);
 })();
+
 
