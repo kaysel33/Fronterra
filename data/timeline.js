@@ -26,7 +26,7 @@
     let files = [];
     let current = 0;
     let request = 0;
-    let fitted = false;
+    let fitted = Boolean(window.linkView);
     let calendar = null;
 
     async function show(index) {
