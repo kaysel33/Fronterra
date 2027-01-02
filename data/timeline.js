@@ -18,11 +18,6 @@
         { collapsed: true }
     ).addTo(map);
 
-    const label = file => file.replace(/\.kmz$/i, '');
-
-    const sortKey = file =>
-        label(file).split('.').reverse().join('');
-
     let files = [];
     let current = 0;
     let request = 0;
@@ -89,9 +84,7 @@
             throw new Error('Не найден js/index.json');
         }
 
-        files = (await response.json()).sort(
-            (a, b) => sortKey(a).localeCompare(sortKey(b))
-        );
+        files = sortDates(await response.json());
 
         if (!files.length) {
             throw new Error('В папке js нет файлов KMZ');
@@ -102,7 +95,7 @@
         return;
     }
 
-    calendar = createCalendar(files.map(label), show);
+    calendar = createCalendar(dateLabels(files), show);
 
     $('prev').onclick = () => show(current - 1);
     $('next').onclick = () => show(current + 1);
