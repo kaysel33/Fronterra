@@ -73,15 +73,25 @@
         drawLines();
     }
 
-    // 'preclick' приходит и тогда, когда полигон перехватывает сам 'click'
-    const add = e => {
-        if (e.originalEvent.target.closest?.('.ruler-point')) return;
+    // Клик перехватывается на фазе захвата, раньше всех слоёв карты:
+    // иначе полигон забирает его себе и открывает своё окно
+    const container = map.getContainer();
+    let pressed = null;
+    container.addEventListener('pointerdown', e => { pressed = [e.clientX, e.clientY]; }, true);
+    container.addEventListener('click', e => {
+        if (!active || e.target.closest('.leaflet-control-container, .ruler-point')) return;
+        e.stopPropagation();
+        // это было перемещение карты, а не клик
+        if (pressed && Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 6) return;
+
+        const here = map.mouseEventToContainerPoint(e);
         const last = points[points.length - 1];
         // двойной клик не должен ставить две точки в одном месте
-        if (last && map.latLngToContainerPoint(last).distanceTo(e.containerPoint) < 4) return;
-        points.push(e.latlng);
+        if (last && map.latLngToContainerPoint(last).distanceTo(here) < 4) return;
+        points.push(map.containerPointToLatLng(here));
         draw();
-    };
+    }, true);
+
     // во время измерения окна объектов не открываются
     const closePopup = () => map.closePopup();
     let button;
@@ -94,7 +104,6 @@
         panel.hidden = !active;
         map.getContainer().classList.toggle('ruler-on', active);
         const method = active ? 'on' : 'off';
-        map[method]('preclick', add);
         map[method]('popupopen', closePopup);
         map.doubleClickZoom[active ? 'disable' : 'enable']();
         if (active) map.closePopup();
