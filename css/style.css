@@ -43,3 +43,7 @@ body,.leaflet-container,.leaflet-container button,.leaflet-container input{font-
 .video-bar{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
 .video-bar span{flex:1;padding-left:4px}
 .video-bar a,.video-bar button{display:flex;align-items:center;justify-content:center;width:44px;height:40px;border:0;border-radius:8px;background:var(--ui-fill);color:#fff;cursor:pointer}
+
+/* «02.01.2027 (1/2)» на узком экране */
+#dateText{white-space:nowrap}
+@media (max-width:440px){.timeline #date .icon{display:none}.timeline #date{font-size:13px}}
