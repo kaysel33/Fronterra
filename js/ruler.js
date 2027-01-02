@@ -82,7 +82,7 @@
         if (!active || e.target.closest('.leaflet-control-container, .ruler-point')) return;
         e.stopPropagation();
         // это было перемещение карты, а не клик
-        if (pressed && Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 6) return;
+        if (pressed && Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 15) return; // палец дрожит сильнее мыши
 
         const here = map.mouseEventToContainerPoint(e);
         const last = points[points.length - 1];
@@ -106,6 +106,8 @@
         const method = active ? 'on' : 'off';
         map[method]('popupopen', closePopup);
         map.doubleClickZoom[active ? 'disable' : 'enable']();
+        // страховка: окно объекта не должно сдвигать камеру во время измерения
+        L.Popup.prototype.options.autoPan = !active;
         if (active) map.closePopup();
         else points = [];
         draw();
