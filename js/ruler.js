@@ -73,7 +73,9 @@
         drawLines();
     }
 
+    // 'preclick' приходит и тогда, когда полигон перехватывает сам 'click'
     const add = e => {
+        if (e.originalEvent.target.closest?.('.ruler-point')) return;
         const last = points[points.length - 1];
         // двойной клик не должен ставить две точки в одном месте
         if (last && map.latLngToContainerPoint(last).distanceTo(e.containerPoint) < 4) return;
@@ -92,7 +94,7 @@
         panel.hidden = !active;
         map.getContainer().classList.toggle('ruler-on', active);
         const method = active ? 'on' : 'off';
-        map[method]('click', add);
+        map[method]('preclick', add);
         map[method]('popupopen', closePopup);
         map.doubleClickZoom[active ? 'disable' : 'enable']();
         if (active) map.closePopup();
