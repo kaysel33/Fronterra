@@ -1,4 +1,31 @@
 // Календарь выбора даты: активны только дни, для которых есть KMZ
+// Части одной даты — файлы 02.01.2027_1.kmz и 02.01.2027_2.kmz
+
+function parseName(file) {
+    const m = file.match(/^(\d\d)\.(\d\d)\.(\d{4})(?:\D+(\d+))?/);
+    return m ? { date: m[1] + '.' + m[2] + '.' + m[3], key: m[3] + m[2] + m[1], part: Number(m[4] || 0) }
+             : { date: file.replace(/\.kmz$/i, ''), key: file, part: 0 };
+}
+
+// по дате, внутри даты — по номеру части
+function sortDates(files) {
+    return [...files].sort((a, b) => {
+        const x = parseName(a), y = parseName(b);
+        return x.key.localeCompare(y.key) || x.part - y.part;
+    });
+}
+
+// «02.01.2027 (1/2)»; у даты с одним файлом — без номера
+function dateLabels(files) {
+    const names = files.map(parseName);
+    return names.map((name, i) => {
+        const same = names.filter(n => n.date === name.date).length;
+        if (same < 2) return name.date;
+        const number = names.slice(0, i + 1).filter(n => n.date === name.date).length;
+        return name.date + ' (' + number + '/' + same + ')';
+    });
+}
+
 function createCalendar(labels, onPick) {
     const $ = id => document.getElementById(id);
     const panel = $('calendar');
@@ -7,13 +34,17 @@ function createCalendar(labels, onPick) {
 
     // «дд.мм.гггг» → Date
     const dates = labels.map(text => {
-        const [d, m, y] = text.split('.').map(Number);
+        const [d, m, y] = text.slice(0, 10).split('.').map(Number);
         return new Date(y, m - 1, d);
     });
     const monthOf = date => date.getFullYear() * 12 + date.getMonth();
     const first = monthOf(dates[0]);
     const last = monthOf(dates[dates.length - 1]);
-    const indexByDay = new Map(dates.map((date, i) => [date.toDateString(), i]));
+    // день → его первая часть
+    const indexByDay = new Map();
+    dates.forEach((date, i) => {
+        if (!indexByDay.has(date.toDateString())) indexByDay.set(date.toDateString(), i);
+    });
 
     let selected = dates.length - 1;
     let month = last;
@@ -40,8 +71,8 @@ function createCalendar(labels, onPick) {
             button.textContent = day;
             button.disabled = index === undefined;
             if (index !== undefined) {
-                button.setAttribute('aria-label', labels[index]);
-                if (index === selected) button.setAttribute('aria-current', 'date');
+                button.setAttribute('aria-label', labels[index].slice(0, 10));
+                if (dates[index].toDateString() === dates[selected].toDateString()) button.setAttribute('aria-current', 'date');
                 button.onclick = () => {
                     close(true);
                     onPick(index);
